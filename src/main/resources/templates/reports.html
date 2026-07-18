@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon active-members">👥</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Active Members</div>
+                            <div class="stat-value" th:text="${totalActive}">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon revenue">📝</div>
+                        <div class="stat-content">
+                            <div class="stat-label">New Registrations (This Month)</div>
+                            <div class="stat-value" th:text="${registrationsThisMonth}">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon expiring">⏰</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Expiring This Week</div>
+                            <div class="stat-value" th:text="${expiringThisWeek}">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon pending">📅</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Expiring Next Week</div>
+                            <div class="stat-value" th:text="${expiringNextWeek}">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Revenue Breakdown -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Monthly Revenue Breakdown</h3>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${monthlyRevenue.isEmpty()}" class="empty-state">
+                            <p>No revenue data available</p>
+                        </div>
+                        
+                        <table th:unless="${monthlyRevenue.isEmpty()}" class="table">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="entry : ${monthlyRevenue}">
+                                    <td th:text="${entry.key}">Month</td>
+                                    <td>₹<span th:text="${#numbers.formatDecimal(entry.value, 1, 2)}">0.00</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Report Summary Cards -->
+                <div class="report-summary">
+                    <div class="summary-card">
+                        <div class="summary-title">📊 Member Statistics</div>
+                        <div class="summary-stats">
+                            <div class="stat-row">
+                                <span>Active Members:</span>
+                                <strong th:text="${totalActive}">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>New This Month:</span>
+                                <strong th:text="${registrationsThisMonth}">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-title">🔔 Membership Alerts</div>
+                        <div class="summary-stats">
+                            <div class="stat-row">
+                                <span>Expiring This Week:</span>
+                                <strong th:text="${expiringThisWeek}">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Expiring Next Week:</span>
+                                <strong th:text="${expiringNextWeek}">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

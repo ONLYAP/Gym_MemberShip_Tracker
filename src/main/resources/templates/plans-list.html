@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membership Plans - GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Membership Plans</h3>
+                        <a href="/plans/add" class="btn btn-primary">➕ Add Plan</a>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${plans.isEmpty()}" class="empty-state">
+                            <p>No plans available</p>
+                        </div>
+                        
+                        <table th:unless="${plans.isEmpty()}" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Plan Name</th>
+                                    <th>Duration</th>
+                                    <th>Price</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="plan : ${plans}">
+                                    <td th:text="${plan.planId}">ID</td>
+                                    <td th:text="${plan.planName}">Plan</td>
+                                    <td th:text="${plan.durationDays} + ' days'">Duration</td>
+                                    <td>₹<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span></td>
+                                    <td th:text="${#strings.abbreviate(plan.description ?: 'N/A', 50)}">Description</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${plan.isActive ? 'badge-success' : 'badge-danger'}"
+                                              th:text="${plan.isActive ? 'Active' : 'Inactive'}">Status</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a th:href="@{/plans/edit/{id}(id=${plan.planId})}" class="btn btn-sm btn-warning">Edit</a>
+                                            <button th:if="${plan.isActive}" type="button" class="btn btn-sm btn-secondary" 
+                                                    onclick="deactivatePlan([[${plan.planId}]])">Deactivate</button>
+                                            <button type="button" class="btn btn-sm btn-danger" 
+                                                    onclick="showDeleteConfirm('/plans/' + [[${plan.planId}]], 'DELETE')">Delete</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+    <script>
+        function deactivatePlan(planId) {
+            if (confirm('Are you sure you want to deactivate this plan?')) {
+                fetch('/plans/' + planId + '/deactivate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showToast(data.message || 'Plan deactivated successfully', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                })
+                .catch(error => showToast(error.message || 'Error deactivating plan', 'error'));
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Members - GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Members List</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Search and Filter -->
+                        <form method="get" action="/members" class="search-form">
+                            <div class="search-row">
+                                <input type="text" name="keyword" placeholder="Search by name, email, or phone..." 
+                                       th:value="${keyword}" class="form-control">
+                                <select name="status" class="form-control">
+                                    <option value="">All Status</option>
+                                    <option th:each="st : ${statuses}" 
+                                            th:value="${st}" 
+                                            th:text="${st.displayName}"
+                                            th:selected="${status == st.toString()}">Status</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary">Search</button>
+                            </div>
+                        </form>
+
+                        <!-- Members Table -->
+                        <div th:if="${members.isEmpty()}" class="empty-state">
+                            <p>No members found</p>
+                        </div>
+                        
+                        <table th:unless="${members.isEmpty()}" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Join Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="member : ${members}">
+                                    <td th:text="${member.memberId}">ID</td>
+                                    <td th:text="${member.fullName}">Name</td>
+                                    <td th:text="${member.phone}">Phone</td>
+                                    <td th:text="${member.email}">Email</td>
+                                    <td th:text="${#temporals.format(member.joinDate, 'dd-MMM-yyyy')}">Date</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${member.status.displayName == 'Active' ? 'badge-success' : member.status.displayName == 'Inactive' ? 'badge-warning' : 'badge-danger'}" 
+                                              th:text="${member.status.displayName}">Status</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a th:href="@{/members/{id}(id=${member.memberId})}" class="btn btn-sm btn-info">View</a>
+                                            <a th:href="@{/renew(memberId=${member.memberId})}" class="btn btn-sm btn-success">Renew</a>
+                                            <a th:href="@{/members/edit/{id}(id=${member.memberId})}" class="btn btn-sm btn-warning">Edit</a>
+                                            <button type="button" class="btn btn-sm btn-danger" 
+                                                    onclick="showDeleteConfirm('/api/members/' + [[${member.memberId}]])">Delete</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Pagination -->
+                        <div th:if="${members.totalPages > 1}" class="pagination">
+                            <a th:if="${members.hasPrevious()}" 
+                               th:href="@{/members(page=${members.number - 1}, keyword=${keyword}, status=${status})}" 
+                               class="btn btn-sm btn-secondary">← Previous</a>
+                            
+                            <span th:each="i : ${#numbers.sequence(0, members.totalPages - 1)}" 
+                                  th:class="${i == members.number ? 'pagination-current' : ''}"
+                                  class="pagination-item">
+                                <a th:if="${i != members.number}"
+                                   th:href="@{/members(page=${i}, keyword=${keyword}, status=${status})}"
+                                   th:text="${i + 1}">1</a>
+                                <span th:if="${i == members.number}" th:text="${i + 1}">1</span>
+                            </span>
+                            
+                            <a th:if="${members.hasNext()}"
+                               th:href="@{/members(page=${members.number + 1}, keyword=${keyword}, status=${status})}"
+                               class="btn btn-sm btn-secondary">Next →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renew Membership - GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Renew Membership</h3>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="/renew" th:object="${renewalDTO}" class="form">
+                            
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="memberId">Select Member *</label>
+                                    <select id="memberId" th:field="*{memberId}" class="form-control" required>
+                                        <option value="">-- Select Member --</option>
+                                        <option th:each="member : ${members}" 
+                                                th:value="${member.memberId}" 
+                                                th:text="${member.fullName} + ' (' + member.email + ')'"
+                                                th:selected="${renewalDTO.memberId == member.memberId}">Member</option>
+                                    </select>
+                                    <span th:if="${#fields.hasErrors('memberId')}" class="error-message"
+                                          th:errors="*{memberId}">Error</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="planId">Select Plan *</label>
+                                    <select id="planId" th:field="*{planId}" class="form-control" 
+                                            required onchange="updatePlanDetails()">
+                                        <option value="">-- Select Plan --</option>
+                                        <option th:each="plan : ${plans}" 
+                                                th:value="${plan.planId}" 
+                                                th:text="${plan.planName} + ' - ₹' + ${#numbers.formatDecimal(plan.price, 1, 2)}"
+                                                th:selected="${renewalDTO.planId == plan.planId}">Plan</option>
+                                    </select>
+                                    <span th:if="${#fields.hasErrors('planId')}" class="error-message"
+                                          th:errors="*{planId}">Error</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="startDate">Start Date *</label>
+                                    <input type="date" id="startDate" th:field="*{startDate}" class="form-control" required>
+                                    <span th:if="${#fields.hasErrors('startDate')}" class="error-message"
+                                          th:errors="*{startDate}">Error</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="endDate">End Date *</label>
+                                    <input type="date" id="endDate" th:field="*{endDate}" class="form-control" required readonly>
+                                    <span th:if="${#fields.hasErrors('endDate')}" class="error-message"
+                                          th:errors="*{endDate}">Error</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="amountPaid">Amount Paid (₹) *</label>
+                                    <input type="number" id="amountPaid" th:field="*{amountPaid}" class="form-control" 
+                                           step="0.01" min="0.01" required>
+                                    <span th:if="${#fields.hasErrors('amountPaid')}" class="error-message"
+                                          th:errors="*{amountPaid}">Error</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="paymentMethod">Payment Method *</label>
+                                    <select id="paymentMethod" th:field="*{paymentMethod}" class="form-control" required>
+                                        <option value="">-- Select Payment Method --</option>
+                                        <option value="CASH">Cash</option>
+                                        <option value="CARD">Credit/Debit Card</option>
+                                        <option value="UPI">UPI</option>
+                                        <option value="ONLINE">Online Transfer</option>
+                                    </select>
+                                    <span th:if="${#fields.hasErrors('paymentMethod')}" class="error-message"
+                                          th:errors="*{paymentMethod}">Error</span>
+                                </div>
+                            </div>
+
+                            <!-- Renewal Summary -->
+                            <div class="renewal-summary card">
+                                <div class="summary-header">Renewal Summary</div>
+                                <div class="summary-content">
+                                    <div class="summary-item">
+                                        <span class="summary-label">Duration:</span>
+                                        <span class="summary-value" id="durationDisplay">Select a plan</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span class="summary-label">Total Days:</span>
+                                        <span class="summary-value" id="daysDisplay">0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span class="summary-label">Plan Price:</span>
+                                        <span class="summary-value">₹<span id="priceDisplay">0.00</span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">♻️ Renew Membership</button>
+                                <a href="/members" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+    <script>
+        const planData = {
+            <th:block th:each="plan : ${plans}">
+                [[${plan.planId}]]: {
+                    name: '[[${plan.planName}]]',
+                    duration: [[${plan.durationDays}]],
+                    price: [[${plan.price}]]
+                },
+            </th:block>
+        };
+
+        function updatePlanDetails() {
+            const planId = document.getElementById('planId').value;
+            const startDate = new Date(document.getElementById('startDate').value);
+            
+            if (planId && planData[planId]) {
+                const plan = planData[planId];
+                document.getElementById('durationDisplay').textContent = plan.duration + ' days';
+                document.getElementById('daysDisplay').textContent = plan.duration;
+                document.getElementById('priceDisplay').textContent = plan.price.toFixed(2);
+                document.getElementById('amountPaid').value = plan.price.toFixed(2);
+                
+                if (startDate) {
+                    const endDate = new Date(startDate);
+                    endDate.setDate(endDate.getDate() + plan.duration);
+                    document.getElementById('endDate').valueAsDate = endDate;
+                }
+            }
+        }
+
+        // Update end date when start date changes
+        document.getElementById('startDate').addEventListener('change', updatePlanDetails);
+    </script>
+</body>
+</html>

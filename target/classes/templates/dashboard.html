@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <div class="dashboard-container">
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon active-members">👥</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Active Members</div>
+                                <div class="stat-value" th:text="${dashboard.totalActiveMembers}">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon revenue">💰</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Monthly Revenue</div>
+                                <div class="stat-value">₹<span th:text="${#numbers.formatDecimal(dashboard.monthlyRevenue, 1, 2)}">0.00</span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon expiring">⏰</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Expiring in 7 Days</div>
+                                <div class="stat-value" th:text="${dashboard.expiringMemberships.size()}">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon pending">🔔</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Pending Reminders</div>
+                                <div class="stat-value" th:text="${dashboard.pendingReminders}">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <a href="/members/add" class="btn btn-primary">➕ Add Member</a>
+                        <a href="/renew" class="btn btn-success">♻️ Renew Membership</a>
+                    </div>
+
+                    <!-- Two Column Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Expiring Memberships -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Expiring Memberships (Next 7 Days)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${dashboard.expiringMemberships.isEmpty()}" class="empty-state">
+                                    <p>No memberships expiring soon</p>
+                                </div>
+                                <table th:unless="${dashboard.expiringMemberships.isEmpty()}" class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Member</th>
+                                            <th>End Date</th>
+                                            <th>Days Left</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="membership : ${dashboard.expiringMemberships}">
+                                            <td th:text="${membership.member.fullName}">Member Name</td>
+                                            <td th:text="${#temporals.format(membership.endDate, 'dd-MMM-yyyy')}">Date</td>
+                                            <td>
+                                                <span class="badge" 
+                                                      th:classappend="${membership.daysRemaining <= 3 ? 'badge-danger' : 'badge-warning'}"
+                                                      th:text="${membership.daysRemaining} + ' days'">Days</span>
+                                            </td>
+                                            <td>
+                                                <a href="#" th:href="@{/renew(memberId=${membership.member.memberId})}" class="btn-link">Renew</a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Recent Registrations -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Recent Registrations</h3>
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${dashboard.recentRegistrations.isEmpty()}" class="empty-state">
+                                    <p>No recent registrations</p>
+                                </div>
+                                <table th:unless="${dashboard.recentRegistrations.isEmpty()}" class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Join Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="member : ${dashboard.recentRegistrations}">
+                                            <td th:text="${member.fullName}">Name</td>
+                                            <td th:text="${member.email}">Email</td>
+                                            <td th:text="${#temporals.format(member.joinDate, 'dd-MMM-yyyy')}">Date</td>
+                                            <td>
+                                                <a href="#" th:href="@{/members/{id}(id=${member.memberId})}" class="btn-link">View</a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

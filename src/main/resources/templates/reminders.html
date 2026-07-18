@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminders - GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Pending Reminders</h3>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${reminders.isEmpty()}" class="empty-state">
+                            <p>No pending reminders</p>
+                        </div>
+                        
+                        <table th:unless="${reminders.isEmpty()}" class="table">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Plan</th>
+                                    <th>Membership End Date</th>
+                                    <th>Reminder Type</th>
+                                    <th>Reminder Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="reminder : ${reminders}">
+                                    <td th:text="${reminder.membership.member.fullName}">Member</td>
+                                    <td th:text="${reminder.membership.plan.planName}">Plan</td>
+                                    <td th:text="${#temporals.format(reminder.membership.endDate, 'dd-MMM-yyyy')}">Date</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${reminder.reminderType == 'SEVEN_DAY' ? 'badge-info' : reminder.reminderType == 'THREE_DAY' ? 'badge-warning' : reminder.reminderType == 'ONE_DAY' ? 'badge-danger' : 'badge-secondary'}"
+                                              th:text="${reminder.reminderType.displayName}">Type</span>
+                                    </td>
+                                    <td th:text="${#temporals.format(reminder.reminderDate, 'dd-MMM-yyyy')}">Date</td>
+                                    <td>
+                                        <span class="badge badge-warning">Pending</span>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-success"
+                                                onclick="sendReminder([[${reminder.reminderId}]])">Send Reminder</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+    <script>
+        function sendReminder(reminderId) {
+            fetch('/reminders/api/send/' + reminderId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message || 'Reminder sent successfully', 'success');
+                setTimeout(() => location.reload(), 1500);
+            })
+            .catch(error => showToast(error.message || 'Error sending reminder', 'error'));
+        }
+    </script>
+</body>
+</html>

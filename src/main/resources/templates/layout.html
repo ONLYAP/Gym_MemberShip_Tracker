@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<!-- Sidebar Fragment -->
+<div th:fragment="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <h2><span class="logo-icon">🏋️</span> GymPro</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="/" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="/members" data-page="members"><span class="nav-icon">👥</span> Members</a>
+        <a href="/members/add" data-page="members-add"><span class="nav-icon">➕</span> Add Member</a>
+        <a href="/plans" data-page="plans"><span class="nav-icon">💰</span> Plans</a>
+        <a href="/reminders" data-page="reminders"><span class="nav-icon">🔔</span> Reminders</a>
+        <a href="/reports" data-page="reports"><span class="nav-icon">📈</span> Reports</a>
+    </nav>
+</div>
+
+<!-- Navbar Fragment -->
+<nav th:fragment="navbar" class="top-navbar">
+    <div class="navbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <h3 th:text="${pageTitle != null ? pageTitle : 'Dashboard'}">Dashboard</h3>
+    </div>
+    <div class="navbar-right">
+        <a href="/reminders" class="notification-bell">🔔<span class="badge" id="reminderBadge">0</span></a>
+    </div>
+</nav>
+
+<!-- Toast Fragment -->
+<div th:fragment="toast" class="toast-container" id="toastContainer">
+    <div th:if="${successMessage}" class="toast toast-success" id="successToast">
+        <span class="toast-icon">✓</span><span th:text="${successMessage}"></span>
+        <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+    </div>
+    <div th:if="${errorMessage}" class="toast toast-error" id="errorToast">
+        <span class="toast-icon">✕</span><span th:text="${errorMessage}"></span>
+        <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal Fragment -->
+<div th:fragment="deleteModal" class="modal-overlay" id="deleteModal" style="display:none;">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Confirm Delete</h3>
+            <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete this record? This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

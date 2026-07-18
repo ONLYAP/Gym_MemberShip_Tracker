@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Edit Member' : 'Add Member'} + ' - GymPro'">GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 th:text="${isEdit ? 'Edit Member' : 'Add Member'}">Member Form</h3>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${isEdit ? @{/members/edit/{id}(id=${memberDTO.memberId})} : @{/members/add}}" 
+                              method="post" th:object="${memberDTO}" class="form">
+                            
+                            <!-- Personal Information Section -->
+                            <div class="form-section">
+                                <h4>Personal Information</h4>
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="firstName">First Name *</label>
+                                        <input type="text" id="firstName" th:field="*{firstName}" class="form-control" required>
+                                        <span th:if="${#fields.hasErrors('firstName')}" class="error-message" 
+                                              th:errors="*{firstName}">Error</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="lastName">Last Name *</label>
+                                        <input type="text" id="lastName" th:field="*{lastName}" class="form-control" required>
+                                        <span th:if="${#fields.hasErrors('lastName')}" class="error-message"
+                                              th:errors="*{lastName}">Error</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="email">Email *</label>
+                                        <input type="email" id="email" th:field="*{email}" class="form-control" required>
+                                        <span th:if="${#fields.hasErrors('email')}" class="error-message"
+                                              th:errors="*{email}">Error</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="phone">Phone *</label>
+                                        <input type="text" id="phone" th:field="*{phone}" class="form-control" required>
+                                        <span th:if="${#fields.hasErrors('phone')}" class="error-message"
+                                              th:errors="*{phone}">Error</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="gender">Gender *</label>
+                                        <select id="gender" th:field="*{gender}" class="form-control" required>
+                                            <option value="">Select Gender</option>
+                                            <option th:each="g : ${genders}" th:value="${g}" th:text="${g.displayName}">Gender</option>
+                                        </select>
+                                        <span th:if="${#fields.hasErrors('gender')}" class="error-message"
+                                              th:errors="*{gender}">Error</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="dateOfBirth">Date of Birth</label>
+                                        <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}" class="form-control">
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label for="address">Address</label>
+                                        <textarea id="address" th:field="*{address}" class="form-control" rows="3"></textarea>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="emergencyContact">Emergency Contact</label>
+                                        <input type="text" id="emergencyContact" th:field="*{emergencyContact}" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Membership Plan Section (only for new members) -->
+                            <div th:unless="${isEdit}" class="form-section">
+                                <h4>Membership Plan</h4>
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="planId">Select Plan</label>
+                                        <select id="planId" th:field="*{planId}" class="form-control" onchange="updatePlanPrice()">
+                                            <option value="">No Plan</option>
+                                            <option th:each="plan : ${plans}" th:value="${plan.planId}" 
+                                                    th:data-price="${plan.price}" th:text="${plan.planName} + ' - ₹' + ${plan.price}">Plan</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="paymentMethod">Payment Method</label>
+                                        <select id="paymentMethod" th:field="*{paymentMethod}" class="form-control">
+                                            <option value="">Select Payment Method</option>
+                                            <option value="CASH">Cash</option>
+                                            <option value="CARD">Credit/Debit Card</option>
+                                            <option value="UPI">UPI</option>
+                                            <option value="ONLINE">Online Transfer</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="amountPaid">Amount Paid</label>
+                                        <input type="number" id="amountPaid" th:field="*{amountPaid}" class="form-control" 
+                                               step="0.01" min="0" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status Section (only for edit) -->
+                            <div th:if="${isEdit}" class="form-section">
+                                <h4>Member Status</h4>
+                                <div class="form-group">
+                                    <label for="status">Status</label>
+                                    <input type="text" id="status" th:field="*{status}" class="form-control" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <span th:text="${isEdit ? '💾 Update Member' : '➕ Add Member'}">Submit</span>
+                                </button>
+                                <a href="/members" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+    <script>
+        function updatePlanPrice() {
+            const selectElement = document.getElementById('planId');
+            const selectedOption = selectElement.options[selectElement.selectedIndex];
+            const price = selectedOption.getAttribute('data-price');
+            document.getElementById('amountPaid').value = price || '';
+        }
+    </script>
+</body>
+</html>

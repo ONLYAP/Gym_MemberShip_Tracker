@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${member.fullName} + ' - GymPro'">GymPro</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container-wrapper">
+        <div th:insert="~{layout :: sidebar}"></div>
+        
+        <div class="main-content">
+            <div th:insert="~{layout :: navbar}"></div>
+            <div th:insert="~{layout :: toast}"></div>
+            
+            <div class="content-area">
+                <div class="member-profile">
+                    <!-- Profile Header Card -->
+                    <div class="card profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar" th:text="${member.firstName.charAt(0)}">R</div>
+                            <div class="profile-info">
+                                <h2 th:text="${member.fullName}">Name</h2>
+                                <p th:text="${member.email}">Email</p>
+                            </div>
+                            <div class="profile-actions">
+                                <a th:href="@{/members/edit/{id}(id=${member.memberId})}" class="btn btn-warning">Edit Profile</a>
+                                <a href="/members" class="btn btn-secondary">Back to Members</a>
+                            </div>
+                        </div>
+
+                        <div class="profile-details">
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Phone</span>
+                                    <span class="detail-value" th:text="${member.phone}">Phone</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Gender</span>
+                                    <span class="detail-value" th:text="${member.gender.displayName}">Gender</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Date of Birth</span>
+                                    <span class="detail-value" th:text="${member.dateOfBirth}">DOB</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Join Date</span>
+                                    <span class="detail-value" th:text="${#temporals.format(member.joinDate, 'dd-MMM-yyyy')}">Date</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Status</span>
+                                    <span class="detail-value badge" th:classappend="${member.status.displayName == 'Active' ? 'badge-success' : 'badge-danger'}"
+                                          th:text="${member.status.displayName}">Status</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Emergency Contact</span>
+                                    <span class="detail-value" th:text="${member.emergencyContact ?: 'N/A'}">Contact</span>
+                                </div>
+                            </div>
+                            
+                            <div th:if="${member.address}" class="detail-full">
+                                <span class="detail-label">Address</span>
+                                <span class="detail-value" th:text="${member.address}">Address</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Membership Card -->
+                    <div th:if="${activeMembership}" class="card">
+                        <div class="card-header">
+                            <h3>Current Membership</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="membership-details">
+                                <div class="detail-row">
+                                    <span class="detail-label">Plan:</span>
+                                    <span th:text="${activeMembership.plan.planName}">Plan</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Duration:</span>
+                                    <span th:text="${activeMembership.plan.durationDays} + ' days'">Duration</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Start Date:</span>
+                                    <span th:text="${#temporals.format(activeMembership.startDate, 'dd-MMM-yyyy')}">Date</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">End Date:</span>
+                                    <span th:text="${#temporals.format(activeMembership.endDate, 'dd-MMM-yyyy')}">Date</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Days Remaining:</span>
+                                    <span class="badge badge-info" th:text="${activeMembership.daysRemaining} + ' days'">Days</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Amount Paid:</span>
+                                    <span>₹<span th:text="${#numbers.formatDecimal(activeMembership.amountPaid, 1, 2)}">0.00</span></span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Payment Method:</span>
+                                    <span th:text="${activeMembership.paymentMethod.displayName}">Method</span>
+                                </div>
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="progress-section">
+                                <div class="progress-label">Membership Progress</div>
+                                <div class="progress-bar" th:classappend="${activeMembership.progressPercentage >= 75 ? 'progress-danger' : activeMembership.progressPercentage >= 50 ? 'progress-warning' : 'progress-success'}">
+                                    <div class="progress-fill" th:style="'width: ' + ${activeMembership.progressPercentage} + '%'"></div>
+                                    <span class="progress-text" th:text="${activeMembership.progressPercentage} + '%'">0%</span>
+                                </div>
+                            </div>
+
+                            <div class="action-buttons" style="margin-top: 20px;">
+                                <a th:href="@{/renew(memberId=${member.memberId})}" class="btn btn-success">♻️ Renew Membership</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:unless="${activeMembership}" class="card">
+                        <div class="card-body">
+                            <div class="empty-state">
+                                <p>No active membership. <a href="#" th:href="@{/renew(memberId=${member.memberId})}">Start a membership</a></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Membership History -->
+                    <div th:if="${!membershipHistory.isEmpty()}" class="card">
+                        <div class="card-header">
+                            <h3>Membership History</h3>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Plan</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Payment Method</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="membership : ${membershipHistory}">
+                                        <td th:text="${membership.plan.planName}">Plan</td>
+                                        <td th:text="${#temporals.format(membership.startDate, 'dd-MMM-yyyy')}">Date</td>
+                                        <td th:text="${#temporals.format(membership.endDate, 'dd-MMM-yyyy')}">Date</td>
+                                        <td>₹<span th:text="${#numbers.formatDecimal(membership.amountPaid, 1, 2)}">0.00</span></td>
+                                        <td>
+                                            <span class="badge" th:classappend="${membership.status == 'ACTIVE' ? 'badge-success' : 'badge-danger'}"
+                                                  th:text="${membership.status.displayName}">Status</span>
+                                        </td>
+                                        <td th:text="${membership.paymentMethod.displayName}">Method</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="~{layout :: deleteModal}"></div>
+    
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
